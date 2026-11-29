@@ -80,7 +80,7 @@ class FLauncherApp extends StatelessWidget
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: resolveAppLocale,
-      title: 'FLauncher',
+      title: 'MyTV OS',
         theme: ThemeData(
           useMaterial3: true,
           brightness: Brightness.dark,
