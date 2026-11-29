@@ -33,6 +33,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.util.Pair;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvContract;
@@ -147,6 +149,14 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         super.configureFlutterEngine(flutterEngine);
+
+        // MyTV OS startup chime: a short, soft two-note confirmation sound.
+        sMainHandler.postDelayed(() -> {
+            ToneGenerator chime = new ToneGenerator(AudioManager.STREAM_MUSIC, 55);
+            chime.startTone(ToneGenerator.TONE_PROP_ACK, 180);
+            sMainHandler.postDelayed(() -> chime.startTone(ToneGenerator.TONE_PROP_BEEP2, 220), 190);
+            sMainHandler.postDelayed(chime::release, 520);
+        }, 650);
 
         BinaryMessenger messenger = flutterEngine.getDartExecutor().getBinaryMessenger();
 
