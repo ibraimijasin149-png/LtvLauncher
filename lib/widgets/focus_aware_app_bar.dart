@@ -12,6 +12,7 @@ import 'daily_data_usage_widget.dart';
 import 'date_time_widget.dart';
 import 'network_widget.dart';
 import 'weather_status_bar_widget.dart';
+import 'app_search_dialog.dart';
 
 /// Status bar height: just the 36dp icon button / pill (default toolbar is 56dp).
 const double _kStatusBarHeight = 36;
@@ -33,11 +34,13 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
 {
   bool focused = false;
   late FocusNode _settingsFocusNode;
+  late FocusNode _searchFocusNode;
   late FocusNode _inputsFocusNode;
   late FocusNode _notificationsFocusNode;
   late FocusNode _weatherFocusNode;
 
   FocusNode get settingsFocusNode => _settingsFocusNode;
+  FocusNode get searchFocusNode => _searchFocusNode;
   FocusNode get inputsFocusNode => _inputsFocusNode;
   FocusNode get notificationsFocusNode => _notificationsFocusNode;
   FocusNode get weatherFocusNode => _weatherFocusNode;
@@ -46,6 +49,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
   void initState() {
     super.initState();
     _settingsFocusNode = FocusNode();
+    _searchFocusNode = FocusNode();
     _inputsFocusNode = FocusNode();
     _notificationsFocusNode = FocusNode();
     _weatherFocusNode = FocusNode();
@@ -54,6 +58,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
   @override
   void dispose() {
     _settingsFocusNode.dispose();
+    _searchFocusNode.dispose();
     _inputsFocusNode.dispose();
     _notificationsFocusNode.dispose();
     _weatherFocusNode.dispose();
@@ -102,6 +107,16 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // MyTV OS app search
+              _FocusableIconButton(
+                icon: Icons.search,
+                focusNode: _searchFocusNode,
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => const AppSearchDialog(),
+                ),
+              ),
+              const SizedBox(width: 8),
               // Settings button (moved to left side)
               _FocusableIconButton(
                 icon: Icons.settings_outlined,
