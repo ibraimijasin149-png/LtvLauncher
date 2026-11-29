@@ -506,12 +506,14 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
   Future<(AppImageType, ImageProvider)> _loadAppBannerOrIcon(AppsService service) async {
     Uint8List bytes = Uint8List(0);
 
-    bytes = await service.getAppBanner(widget.application.packageName);
-    AppImageType type = AppImageType.Banner;
+    // Prefer the real launcher icon so every app displays its own recognizable artwork.
+    bytes = await service.getAppIcon(widget.application.packageName);
+    AppImageType type = AppImageType.Icon;
 
+    // Use a TV banner only when the app has no launcher icon.
     if (bytes.isEmpty) {
-      type = AppImageType.Icon;
-      bytes = await service.getAppIcon(widget.application.packageName);
+      type = AppImageType.Banner;
+      bytes = await service.getAppBanner(widget.application.packageName);
     }
 
     return (type, MemoryImage(bytes));
@@ -536,31 +538,23 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
             );
           }
           else {
-            return Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: Ink.image(
-                      image: record.$2,
-                      height: double.maxFinite,
-                      onImageError: (e, s) => debugPrint('AppCard icon image error: $e'),
+            return Container(
+              color: const Color(0xFF18212B),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(20),
+              child: Image(
+                image: record.$2,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => Center(
+                  child: Text(
+                    app.name,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Flexible(
-                    flex: 3,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text(
-                        app.name,
-                        style: Theme.of(context).textTheme.bodySmall,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 3,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             );
           }
