@@ -168,7 +168,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final bool showAppNames = context.select<SettingsService, bool>((s) => s.showAppNamesBelowIcons);
+    const bool showAppNames = false;
     final String themes = context.select<SettingsService, String>((s) => s.themes);
     final String accentColorHex = context.select<SettingsService, String>((s) => s.accentColorHex);
     final Color accentColor = Color(int.tryParse('0xFF$accentColorHex') ?? 0xFF7C4DFF);
@@ -506,15 +506,9 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
   Future<(AppImageType, ImageProvider)> _loadAppBannerOrIcon(AppsService service) async {
     Uint8List bytes = Uint8List(0);
 
-    // Prefer the real launcher icon so every app displays its own recognizable artwork.
+    // MyTV OS 2026 uses recognizable original app icons, never promotional banners.
     bytes = await service.getAppIcon(widget.application.packageName);
     AppImageType type = AppImageType.Icon;
-
-    // Use a TV banner only when the app has no launcher icon.
-    if (bytes.isEmpty) {
-      type = AppImageType.Banner;
-      bytes = await service.getAppBanner(widget.application.packageName);
-    }
 
     return (type, MemoryImage(bytes));
   }
